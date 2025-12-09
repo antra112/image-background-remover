@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Background Remover</title>
+</head>
+<body>
+
+<h2>Upload Image to Remove Background</h2>
+
+<input type="file" id="input" accept="image/*">
+<br><br>
+
+<img id="preview" width="300" style="display:none;">
+<br><br>
+
+<button id="downloadBtn" style="display:none;">Download Image</button>
+
+<script>
+document.getElementById("input").addEventListener("change", function() {
+
+    let file = this.files[0];
+    if (!file) return;
+
+    let reader = new FileReader();
+
+    reader.onload = function(e) {
+        let imageBase64 = e.target.result;
+        document.getElementById("preview").src = imageBase64;
+        document.getElementById("preview").style.display = "block";
+
+        removeBackground(imageBase64);
+    };
+
+    reader.readAsDataURL(file);
+});
+
+async function removeBackground(base64img) {
+
+    document.getElementById("preview").src = "https://i.gifer.com/ZZ5H.gif";
+
+    let formData = new FormData();
+    formData.append("image_file_b64", base64img);
+    formData.append("size", "auto");
+
+    let response = await fetch("https://api.remove.bg/v1.0/removebg", {
+        method: "POST",
+        headers: { "X-Api-Key": "JzRDouex5jX4dt7ULLRYwfFr" },
+        body: formData
+    });
+
+    let blob = await response.blob();
+
+    let url = URL.createObjectURL(blob);
+    document.getElementById("preview").src = url;
+
+    let btn = document.getElementById("downloadBtn");
+    btn.style.display = "inline-block";
+    btn.onclick = function() {
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = "removed-bg.png";
+        a.click();
+    };
+}
+</script>
+
+</body>
+</html>
